@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Support — SupportDesk</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/css/main.css">
+<link rel="stylesheet" href="/static/css/dashboard.css">
+</head>
+<body class="dash-body">
+
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <span class="brand-icon">⬡</span>
+    <span class="sidebar-brand">SupportDesk</span>
+    <button class="sidebar-close" onclick="toggleSidebar()">✕</button>
+  </div>
+  <div class="sidebar-user">
+    <div class="user-avatar">{{ user.name[0].upper() }}</div>
+    <div class="user-info">
+      <div class="user-name">{{ user.name }}</div>
+      <div class="user-role">Customer</div>
+    </div>
+  </div>
+  <nav class="sidebar-nav">
+    <a href="#" class="nav-item active" onclick="showSection('tickets')">
+      <span class="nav-icon">🎫</span> My Tickets
+    </a>
+    <a href="#" class="nav-item" onclick="showSection('new-ticket')">
+      <span class="nav-icon">➕</span> New Ticket
+    </a>
+  </nav>
+  <div class="sidebar-footer">
+    <button class="logout-btn" onclick="logout()">Sign Out</button>
+  </div>
+</aside>
+
+<div class="sidebar-overlay" id="overlay" onclick="toggleSidebar()"></div>
+
+<main class="main-content" id="mainContent">
+  <header class="dash-header">
+    <button class="hamburger" onclick="toggleSidebar()">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="dash-title">My Support Portal</div>
+    <div class="dash-header-right">
+      <span class="welcome-text">Hello, {{ user.name.split()[0] }}</span>
+      <button class="btn-new-ticket-header" onclick="showSection('new-ticket')">+ New Ticket</button>
+    </div>
+  </header>
+
+  <!-- Tickets List -->
+  <section id="section-tickets" class="dash-section">
+    <h2 class="section-heading">My Support Tickets</h2>
+    <div id="ticketsList" class="tickets-list">
+      <div class="loading-spin"></div>
+    </div>
+  </section>
+
+  <!-- New Ticket -->
+  <section id="section-new-ticket" class="dash-section" style="display:none;">
+    <div class="section-title-row">
+      <h2>Create New Ticket</h2>
+      <button class="btn-back" onclick="showSection('tickets')">← Back</button>
+    </div>
+    <div class="ticket-form-card">
+      <div id="ticketFormAlert" class="alert-box" style="display:none;"></div>
+      <form id="newTicketForm" enctype="multipart/form-data">
+        <div class="form-group">
+          <label>Subject <span class="required">*</span></label>
+          <input type="text" id="ticketSubject" placeholder="Brief description of your issue" required>
+        </div>
+        <div class="form-group">
+          <label>Description <span class="required">*</span></label>
+          <textarea id="ticketDesc" rows="5" placeholder="Describe your issue in detail." required></textarea>
+        </div>
+        <div class="form-group">
+          <label>Category</label>
+          <select id="ticketQueue">
+            <option value="it">IT Support</option>
+            <option value="hr">HR</option>
+            <option value="facilities">Facilities</option>
+          </select>
+          <small class="form-hint">💡 AI will auto-classify priority and queue based on your description.</small>
+        </div>
+        <div class="form-group">
+          <label>Attach Files</label>
+          <div class="file-upload-zone" id="fileZone">
+            <input type="file" id="ticketFiles" multiple accept=".txt,.pdf" style="display:none;" onchange="updateFileList()">
+            <div class="file-upload-content" onclick="document.getElementById('ticketFiles').click()">
+              <p>Click to upload or drag & drop</p>
+              <p class="file-hint">Supported: .txt, .pdf (max 10MB each)</p>
+            </div>
+          </div>
+          <div id="fileList" class="file-list"></div>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn-secondary" onclick="showSection('tickets')">Cancel</button>
+          <button type="submit" class="btn-primary" id="submitTicketBtn">
+            <span id="submitBtnText">Submit Ticket</span>
+            <span id="submitSpinner" style="display:none;">Submitting...</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- Ticket Detail -->
+  <section id="section-ticket-detail" class="dash-section" style="display:none;">
+    <div class="section-title-row">
+      <h2>Ticket Details</h2>
+      <button class="btn-back" onclick="showSection('tickets')">← Back to Tickets</button>
+    </div>
+    <div id="ticketDetail" class="ticket-detail-card"></div>
+  </section>
+</main>
+
+<script src="/static/js/customer.js"></script>
+</body>
+</html>

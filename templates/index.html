@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Support Portal — IT Help Desk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/css/main.css">
+</head>
+<body>
+<nav class="navbar">
+  <div class="nav-brand">
+    <span class="brand-icon">⬡</span>
+    <span class="brand-name">SupportDesk</span>
+  </div>
+  <div class="nav-links">
+    <a href="#faq">FAQ</a>
+    <a href="#kb">AI Assistant</a>
+    <a href="/login" class="btn-nav-login">Sign In</a>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero-bg-grid"></div>
+  <div class="hero-content">
+    <div class="hero-badge">IT · HR · Facilities Support</div>
+    <h1 class="hero-title">How can we<br><span class="accent">help you today?</span></h1>
+    <p class="hero-sub">Search our knowledge base, browse FAQs, or create a support ticket.</p>
+    <div class="search-box">
+      <div class="search-tabs">
+        <button class="tab-btn active" data-tab="faq-search">FAQ</button>
+        <button class="tab-btn" data-tab="kb-search">Knowledge Base</button>
+      </div>
+      <div class="search-input-wrap">
+        <input type="text" id="searchInput" class="search-input" placeholder="Search FAQs..." autocomplete="off">
+        <button class="search-btn" onclick="doSearch()">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="quick-links">
+      <span>Common:</span>
+      <button class="quick-chip" onclick="quickSearch('password reset')">Password Reset</button>
+      <button class="quick-chip" onclick="quickSearch('VPN access')">VPN Access</button>
+      <button class="quick-chip" onclick="quickSearch('leave application')">Leave Policy</button>
+      <button class="quick-chip" onclick="quickSearch('office facilities')">Facilities</button>
+    </div>
+  </div>
+  <div class="hero-stats">
+    <div class="stat"><span class="stat-num">24/7</span><span class="stat-label">Support</span></div>
+    <div class="stat-div"></div>
+    <div class="stat"><span class="stat-num">3</span><span class="stat-label">Queues</span></div>
+    <div class="stat-div"></div>
+    <div class="stat"><span class="stat-num">AI</span><span class="stat-label">Powered</span></div>
+  </div>
+</section>
+
+<!-- FAQ Search Results Panel -->
+<div id="searchResults" class="search-results-panel" style="display:none;">
+  <div class="container">
+    <div class="results-header">
+      <h3 id="resultsTitle">Search Results</h3>
+      <button onclick="closeResults()" class="close-results" title="Close">✕</button>
+    </div>
+    <div id="resultsContent"></div>
+    <div class="results-footer">
+      <p>Didn't find what you need?</p>
+      <button class="btn-create-ticket" onclick="goToTicket()">Create Support Ticket</button>
+    </div>
+  </div>
+</div>
+
+<!-- FAQ Section -->
+<section class="section" id="faq">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-tag">Quick Answers</div>
+      <h2 class="section-title">Frequently Asked Questions</h2>
+    </div>
+    <div class="faq-categories">
+      <button class="cat-btn active" data-cat="all">All</button>
+      <button class="cat-btn" data-cat="it">IT</button>
+      <button class="cat-btn" data-cat="hr">HR</button>
+      <button class="cat-btn" data-cat="facilities">Facilities</button>
+    </div>
+    <div class="faq-grid" id="faqGrid">
+      <div class="loading-spin"></div>
+    </div>
+  </div>
+</section>
+
+<!-- KB Chat Section -->
+<section class="section section-dark" id="kb">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-tag">AI-Powered</div>
+      <h2 class="section-title">AI Assistant</h2>
+      <p class="section-sub">Chat with our AI — ask anything about IT, HR, or Facilities.</p>
+    </div>
+
+    <div class="chat-wrapper">
+      <div class="chat-messages" id="chatMessages">
+        <div class="chat-bubble assistant">
+          <div class="chat-avatar">🤖</div>
+          <div class="chat-text">
+            <p>Hi! I'm your SupportDesk AI assistant. I can help with IT issues, HR queries, facilities requests, and more. What can I help you with today?</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="chat-suggestions" id="chatSuggestions">
+        <button class="suggestion-chip" onclick="sendSuggestion('How do I reset my password?')">🔑 Reset my password</button>
+        <button class="suggestion-chip" onclick="sendSuggestion('How do I set up VPN?')">🔒 Set up VPN</button>
+        <button class="suggestion-chip" onclick="sendSuggestion('How do I apply for leave?')">📅 Apply for leave</button>
+        <button class="suggestion-chip" onclick="sendSuggestion('Report an office issue')">🏢 Office issue</button>
+      </div>
+
+      <div class="chat-input-bar">
+        <textarea id="chatInput" class="chat-input" rows="1" placeholder="Type your question here..." onkeydown="handleChatKey(event)" oninput="autoResize(this)"></textarea>
+        <button class="chat-send-btn" id="chatSendBtn" onclick="sendChatMessage()">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        </button>
+      </div>
+
+      <div class="chat-footer" id="chatFooter" style="display:none;">
+        <span>Still not resolved?</span>
+        <button class="btn-create-ticket-dark" onclick="goToTicket()">🎫 Create Support Ticket</button>
+        <button class="btn-clear-chat" onclick="clearChat()">🗑 Clear Chat</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA Section -->
+<section class="cta-section">
+  <div class="container">
+    <div class="cta-card">
+      <div class="cta-left">
+        <h2>Need direct support?</h2>
+        <p>Create a ticket and our team will respond based on priority and queue.</p>
+      </div>
+      <div class="cta-right">
+        <button class="btn-cta-primary" onclick="goToTicket()">Create a Ticket</button>
+        <a href="/login" class="btn-cta-secondary">Sign In</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer-brand">
+      <span class="brand-icon">⬡</span> SupportDesk
+    </div>
+    <div class="footer-links">
+      <a href="#">IT Support</a>
+      <a href="#">HR Queries</a>
+      <a href="#">Facilities</a>
+    </div>
+  </div>
+</footer>
+
+<script src="/static/js/main.js"></script>
+</body>
+</html>

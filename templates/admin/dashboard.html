@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Dashboard — SupportDesk</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/css/main.css">
+<link rel="stylesheet" href="/static/css/dashboard.css">
+</head>
+<body class="dash-body admin-theme">
+
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <span class="brand-icon">⬡</span>
+    <span class="sidebar-brand">SupportDesk</span>
+    <button class="sidebar-close" onclick="toggleSidebar()">✕</button>
+  </div>
+  <div class="sidebar-user">
+    <div class="user-avatar admin-avatar">{{ user.name[0].upper() }}</div>
+    <div class="user-info">
+      <div class="user-name">{{ user.name }}</div>
+      <div class="user-role admin-role-badge">Administrator</div>
+    </div>
+  </div>
+  <nav class="sidebar-nav">
+    <a href="#" class="nav-item active" onclick="showSection('overview')"><span class="nav-icon">📊</span> Overview</a>
+    <a href="#" class="nav-item" onclick="showSection('agents')"><span class="nav-icon">👥</span> Agents</a>
+    <a href="#" class="nav-item" onclick="showSection('customers')"><span class="nav-icon">👤</span> Customers</a>
+    <a href="#" class="nav-item" onclick="showSection('faq-mgmt')"><span class="nav-icon">❓</span> FAQ Management</a>
+    <a href="#" class="nav-item" onclick="showSection('kb-mgmt')"><span class="nav-icon">📚</span> Knowledge Base</a>
+    <a href="#" class="nav-item" onclick="showSection('tickets-mgmt')"><span class="nav-icon">🎫</span> All Tickets</a>
+  </nav>
+  <div class="sidebar-footer">
+    <button class="logout-btn" onclick="logout()">Sign Out</button>
+  </div>
+</aside>
+<div class="sidebar-overlay" id="overlay" onclick="toggleSidebar()"></div>
+
+<main class="main-content" id="mainContent">
+  <header class="dash-header">
+    <button class="hamburger" onclick="toggleSidebar()"><span></span><span></span><span></span></button>
+    <div class="dash-title">Admin Control Panel</div>
+    <div class="dash-header-right">
+      <span class="welcome-text">{{ user.name }}</span>
+      <span class="admin-badge-header">Admin</span>
+    </div>
+  </header>
+
+  <!-- Overview -->
+  <section id="section-overview" class="dash-section">
+    <h2 class="section-heading">System Overview</h2>
+    <div class="stats-row" id="adminStatsRow"><div class="loading-spin"></div></div>
+    <div class="admin-quick-actions">
+      <button class="quick-action-card" onclick="showSection('agents')"><span class="qa-icon">👥</span><span class="qa-label">Manage Agents</span></button>
+      <button class="quick-action-card" onclick="showSection('customers')"><span class="qa-icon">👤</span><span class="qa-label">Customers</span></button>
+      <button class="quick-action-card" onclick="showSection('faq-mgmt')"><span class="qa-icon">❓</span><span class="qa-label">Manage FAQ</span></button>
+      <button class="quick-action-card" onclick="showSection('kb-mgmt')"><span class="qa-icon">📚</span><span class="qa-label">Knowledge Base</span></button>
+      <button class="quick-action-card" onclick="showSection('tickets-mgmt')"><span class="qa-icon">🎫</span><span class="qa-label">View Tickets</span></button>
+    </div>
+  </section>
+
+  <!-- Agents Management -->
+  <section id="section-agents" class="dash-section" style="display:none;">
+    <div class="section-title-row">
+      <h2>Agent Management</h2>
+      <button class="btn-primary-sm" onclick="openAgentForm(null)">+ Add Agent</button>
+    </div>
+    <!-- Add/Edit Agent Form -->
+    <div id="agentFormCard" class="inline-form-card" style="display:none;">
+      <h3 id="agentFormTitle">Add New Agent</h3>
+      <div id="agentFormAlert" class="alert-box" style="display:none;"></div>
+      <input type="hidden" id="editAgentId">
+      <div class="inline-form-grid">
+        <div class="form-group"><label>Full Name</label><input type="text" id="agentName" placeholder="Agent name"></div>
+        <div class="form-group"><label>Email</label><input type="email" id="agentEmail" placeholder="agent@company.com"></div>
+        <div class="form-group"><label>Password</label><input type="password" id="agentPassword" placeholder="Password"><small id="agentPasswordHint" style="color:var(--text3);font-size:0.78rem;margin-top:0.25rem;display:none;">Leave blank to keep current password</small></div>
+      </div>
+      <div class="form-actions">
+        <button class="btn-secondary" onclick="closeAgentForm()">Cancel</button>
+        <button class="btn-primary" onclick="saveAgent()">Save Agent</button>
+      </div>
+    </div>
+    <div class="data-table-wrap">
+      <table class="ticket-table" id="agentsTable">
+        <thead><tr><th>Name</th><th>Email</th><th>Status</th><th>Added</th><th>Actions</th></tr></thead>
+        <tbody id="agentsBody"><tr><td colspan="5" style="text-align:center;padding:2rem;"><div class="loading-spin"></div></td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Customers Management -->
+  <section id="section-customers" class="dash-section" style="display:none;">
+    <div class="section-title-row">
+      <h2>Customer Management</h2>
+    </div>
+    <div class="data-table-wrap">
+      <table class="ticket-table">
+        <thead><tr><th>Name</th><th>Email</th><th>Status</th><th>Joined</th><th>Action</th></tr></thead>
+        <tbody id="customersBody"><tr><td colspan="5" style="text-align:center;padding:2rem;"><div class="loading-spin"></div></td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- FAQ Management -->
+  <section id="section-faq-mgmt" class="dash-section" style="display:none;">
+    <div class="section-title-row">
+      <h2>FAQ Management</h2>
+      <button class="btn-primary-sm" onclick="openFAQForm(null)">+ Add FAQ</button>
+    </div>
+    <div id="faqFormCard" class="inline-form-card" style="display:none;">
+      <h3 id="faqFormTitle">Add FAQ</h3>
+      <div id="faqFormAlert" class="alert-box" style="display:none;"></div>
+      <input type="hidden" id="editFaqId">
+      <div class="form-group"><label>Question</label><input type="text" id="faqQuestion" placeholder="Enter question"></div>
+      <div class="form-group"><label>Answer</label><textarea id="faqAnswer" rows="4" placeholder="Enter answer"></textarea></div>
+      <div class="form-group"><label>Category</label>
+        <select id="faqCategory">
+          <option value="general">General</option>
+          <option value="it">IT</option>
+          <option value="hr">HR</option>
+          <option value="facilities">Facilities</option>
+        </select>
+      </div>
+      <div class="form-actions">
+        <button class="btn-secondary" onclick="closeFAQForm()">Cancel</button>
+        <button class="btn-primary" onclick="saveFAQ()">Save FAQ</button>
+      </div>
+    </div>
+    <div id="faqAdminList" class="admin-faq-list"><div class="loading-spin"></div></div>
+  </section>
+
+  <!-- KB Management -->
+  <section id="section-kb-mgmt" class="dash-section" style="display:none;">
+    <div class="section-title-row">
+      <h2>Knowledge Base Management</h2>
+      <button class="btn-primary-sm" onclick="openKBForm(null)">+ Add Article</button>
+    </div>
+    <div id="kbFormCard" class="inline-form-card" style="display:none;">
+      <h3 id="kbFormTitle">Add KB Article</h3>
+      <div id="kbFormAlert" class="alert-box" style="display:none;"></div>
+      <input type="hidden" id="editKbId">
+      <div class="form-group"><label>Title</label><input type="text" id="kbTitle" placeholder="Article title"></div>
+      <div class="form-group">
+        <label>Upload Document <span style="color:var(--text3);font-weight:400;font-size:0.82rem;">(PDF or TXT — content will be extracted automatically)</span></label>
+        <input type="file" id="kbFile" accept=".txt,.pdf" style="background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:0.6rem;color:var(--text);width:100%;cursor:pointer;">
+        <div id="kbFileName" style="font-size:0.8rem;color:var(--accent);margin-top:0.4rem;display:none;"></div>
+      </div>
+      <div class="form-group">
+        <label>Manual Content <span style="color:var(--text3);font-weight:400;font-size:0.82rem;">(optional if file uploaded)</span></label>
+        <textarea id="kbContent" rows="5" placeholder="Or type content directly here..."></textarea>
+      </div>
+      <div class="form-group"><label>Category</label>
+        <select id="kbCategory">
+          <option value="general">General</option>
+          <option value="it">IT</option>
+          <option value="hr">HR</option>
+          <option value="facilities">Facilities</option>
+        </select>
+      </div>
+      <div class="form-actions">
+        <button class="btn-secondary" onclick="closeKBForm()">Cancel</button>
+        <button class="btn-primary" onclick="saveKBDoc()">Save Article</button>
+      </div>
+    </div>
+    <div id="kbAdminList" class="admin-kb-list"><div class="loading-spin"></div></div>
+  </section>
+
+  <!-- Tickets Management -->
+  <section id="section-tickets-mgmt" class="dash-section" style="display:none;">
+    <h2 class="section-heading">All Support Tickets</h2>
+    <div class="ticket-table-wrap">
+      <table class="ticket-table">
+        <thead><tr><th>Token</th><th>Subject</th><th>Customer</th><th>Queue</th><th>Priority</th><th>Status</th><th>Created</th></tr></thead>
+        <tbody id="allTicketsBody"><tr><td colspan="7" style="text-align:center;padding:2rem;"><div class="loading-spin"></div></td></tr></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<script src="/static/js/admin.js"></script>
+</body>
+</html>

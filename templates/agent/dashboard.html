@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agent Dashboard — SupportDesk</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/css/main.css">
+<link rel="stylesheet" href="/static/css/dashboard.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body class="dash-body agent-theme">
+
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <span class="brand-icon">⬡</span>
+    <span class="sidebar-brand">SupportDesk</span>
+    <button class="sidebar-close" onclick="toggleSidebar()">✕</button>
+  </div>
+  <div class="sidebar-user">
+    <div class="user-avatar agent-avatar">{{ user.name[0].upper() }}</div>
+    <div class="user-info">
+      <div class="user-name">{{ user.name }}</div>
+      <div class="user-role agent-role-badge">Agent</div>
+    </div>
+  </div>
+  <nav class="sidebar-nav">
+    <a href="#" class="nav-item active" onclick="showSection('overview')"><span class="nav-icon">📊</span> Overview</a>
+    <a href="#" class="nav-item" onclick="showSection('queue')"><span class="nav-icon">📋</span> Ticket Queue</a>
+  </nav>
+  <div class="sidebar-footer">
+    <button class="logout-btn" onclick="logout()">Sign Out</button>
+  </div>
+</aside>
+<div class="sidebar-overlay" id="overlay" onclick="toggleSidebar()"></div>
+
+<main class="main-content" id="mainContent">
+  <header class="dash-header">
+    <button class="hamburger" onclick="toggleSidebar()"><span></span><span></span><span></span></button>
+    <div class="dash-title">Agent Dashboard</div>
+    <div class="dash-header-right">
+      <span class="welcome-text">{{ user.name }}</span>
+      <span class="agent-badge-header">Agent</span>
+    </div>
+  </header>
+
+  <!-- Overview -->
+  <section id="section-overview" class="dash-section">
+    <div class="stats-row" id="statsRow"><div class="loading-spin"></div></div>
+    <div class="charts-row">
+      <div class="chart-card"><h3>Tickets by Priority</h3><canvas id="priorityChart" height="220"></canvas></div>
+      <div class="chart-card"><h3>Tickets by Queue</h3><canvas id="queueChart" height="220"></canvas></div>
+      <div class="chart-card"><h3>Response Status</h3><canvas id="responseChart" height="220"></canvas></div>
+    </div>
+  </section>
+
+  <!-- Queue Section -->
+  <section id="section-queue" class="dash-section" style="display:none;">
+    <div class="section-title-row">
+      <h2>Full Ticket Queue</h2>
+      <div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap;">
+        <div class="queue-tab-bar">
+          <button id="fqTabOpen" class="queue-tab active" onclick="switchFullQueueTab('open')">Open</button>
+          <button id="fqTabClosed" class="queue-tab" onclick="switchFullQueueTab('closed')">Closed</button>
+        </div>
+        <div class="queue-filters">
+          <select id="fqQueueFilter" onchange="loadFullQueue()">
+            <option value="all">All Queues</option>
+            <option value="it">IT</option>
+            <option value="hr">HR</option>
+            <option value="facilities">Facilities</option>
+          </select>
+          <select id="fqPriorityFilter" onchange="loadFullQueue()">
+            <option value="all">All Priorities</option>
+            <option value="high">High</option>
+            <option value="medium">Medium</option>
+            <option value="low">Low</option>
+          </select>
+        </div>
+        <button class="btn-back" onclick="showSection('overview')">← Back</button>
+      </div>
+    </div>
+    <div class="ticket-table-wrap">
+      <table class="ticket-table">
+        <thead><tr><th>#</th><th>Token</th><th>Subject</th><th>Queue</th><th>Priority</th><th>Status</th><th>Created</th><th>Action</th></tr></thead>
+        <tbody id="fullQueueBody"><tr><td colspan="8" style="text-align:center;padding:2rem;"><div class="loading-spin"></div></td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Ticket Response -->
+  <section id="section-ticket-response" class="dash-section" style="display:none;">
+    <div class="section-title-row">
+      <h2>Ticket Response</h2>
+      <button class="btn-back" onclick="showSection('queue')">← Back to Queue</button>
+    </div>
+    <div id="ticketResponseContent"></div>
+  </section>
+</main>
+
+<script src="/static/js/agent.js"></script>
+</body>
+</html>
